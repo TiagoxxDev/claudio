@@ -91,9 +91,10 @@ ModelDef resolveModel(String providerId, String modelId) {
     if (m.id == modelId) return m;
   }
   if (modelId.trim().isNotEmpty) {
+    final local = providerId == 'ollama' && modelId.startsWith('claudio');
     return ModelDef(
       id: modelId,
-      label: modelId,
+      label: local ? 'Claudio' : modelId,
       providerId: providerId,
       free: p.id == 'ollama',
     );

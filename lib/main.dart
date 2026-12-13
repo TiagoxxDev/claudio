@@ -9,4 +9,7 @@ Future<void> main() async {
   final store = await Store.open();
   final state = AppState(store);
   runApp(ClaudioApp(state: state));
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    state.autoDetectLocal();
+  });
 }

@@ -157,7 +157,8 @@ class AppState extends ChangeNotifier {
       if (p.id == 'custom') {
         settings = settings.copyWith(modelId: settings.customModel);
       } else if (p.id == 'ollama') {
-        if (settings.ollamaModels.isNotEmpty) {
+        if (settings.ollamaModels.isNotEmpty &&
+            !settings.ollamaModels.contains(settings.modelId)) {
           settings = settings.copyWith(modelId: settings.ollamaModels.first);
         }
       } else if (p.models.isNotEmpty) {
@@ -180,10 +181,34 @@ class AppState extends ChangeNotifier {
     }
     var next = settings.copyWith(ollamaModels: models);
     if (next.providerId == 'ollama' && !models.contains(next.modelId)) {
-      next = next.copyWith(modelId: models.first);
+      next = next.copyWith(modelId: _preferredLocal(models));
     }
     await updateSettings(next);
     return null;
+  }
+
+  /// Escolhe o modelo local "claudio" quando existir; senão, o primeiro.
+  static String _preferredLocal(List<String> models) {
+    for (final m in models) {
+      if (m.startsWith('claudio')) return m;
+    }
+    return models.first;
+  }
+
+  /// Ao abrir o app, usa o modelo local ilimitado se o Ollama responder.
+  /// Só troca quando o usuário ainda está no padrão de nuvem; escolha
+  /// explícita de outro modelo é preservada.
+  Future<void> autoDetectLocal() async {
+    if (settings.providerId != 'pollinations' || settings.modelId != 'openai-fast') {
+      return;
+    }
+    final models = await LlmService.listOllamaModels(settings.ollamaBaseUrl);
+    if (models.isEmpty) return;
+    await updateSettings(settings.copyWith(
+      providerId: 'ollama',
+      modelId: _preferredLocal(models),
+      ollamaModels: models,
+    ));
   }
 
   // ------------------------------------------------------------------- envio

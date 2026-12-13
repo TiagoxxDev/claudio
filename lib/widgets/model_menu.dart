@@ -177,9 +177,22 @@ class _ModelList extends StatelessWidget {
 
   List<ModelDef> _modelsFor(ProviderDef provider, dynamic settings) {
     if (provider.id == 'ollama') {
-      return (settings.ollamaModels as List)
+      final all = (settings.ollamaModels as List)
           .map<ModelDef>((m) => ModelDef(id: m.toString(), label: m.toString(), providerId: 'ollama', free: true))
           .toList();
+      final local = all.where((m) => m.id.startsWith('claudio')).toList();
+      if (local.isNotEmpty) {
+        return [
+          ModelDef(
+            id: local.first.id,
+            label: 'Claudio',
+            providerId: 'ollama',
+            free: true,
+            note: L.t('localNote'),
+          ),
+        ];
+      }
+      return all;
     }
     if (provider.id == 'custom') {
       final name = settings.customModel.toString().trim();
